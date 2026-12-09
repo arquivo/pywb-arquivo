@@ -148,9 +148,9 @@ Content = {
         options: "Options",
     },
     cookieNotice: {
-        text: "While replaying archived pages, the original code of those pages may generate cookies. These cookies are associated with the arquivo.pt domain and are only ever used to faithfully replay the pages. To learn more, see our ",
+        text: "You are viewing an archived page. Replaying it may create cookies in your browser. For more information, see our ",
         linkText: "Cookie Policy",
-        linkUrl: "https://arquivo.pt/cookies-policy",
+        linkUrl: "https://arquivo.pt/cookies-policy#8-replaying-archived-web-pages",
         close: "Got it",
     },
 };
