@@ -148,9 +148,9 @@ Content = {
         options: "Op&ccedil;&#245;es",
     },
     cookieNotice: {
-        text: "Durante a reprodu&ccedil;&atilde;o de p&aacute;ginas arquivadas, o c&oacute;digo original dessas p&aacute;ginas pode gerar cookies. Esses cookies s&atilde;o associados ao dom&iacute;nio arquivo.pt e s&atilde;o usados exclusivamente para reprodu&ccedil;&atilde;o fiel das p&aacute;ginas. Para saber mais consulte a nossa ",
+        text: "Est&aacute; a consultar uma p&aacute;gina arquivada. A sua reprodu&ccedil;&atilde;o pode gerar cookies no navegador. Para mais informa&ccedil;&otilde;es, consulte a nossa ",
         linkText: "Pol&iacute;tica de Cookies",
-        linkUrl: "https://arquivo.pt/cookies-politica",
+        linkUrl: "https://arquivo.pt/cookies-politica#8-reprodu%C3%A7%C3%A3o-de-p%C3%A1ginas-arquivadas",
         close: "Entendi",
     },
 };
