@@ -124,6 +124,11 @@ disable it with `index_cache: false` on the `config.yaml`. See "Index Cache (uWS
 
 ZipNum index blocks are decompressed with [isal](https://pypi.org/project/isal/), about 2.5 times faster than `zlib`.
 
+When a url isn't found, the fuzzy match fallback reads at most 30000 captures under the url prefix, so a prefix with
+millions of captures and no match doesn't keep a worker busy for minutes
+([`fuzzy_scan_limit`](pywb_arquivo/fuzzy_scan_limit.py)). A fallback that stops there logs a
+`Index query stopped after reading 30000 captures` warning with the prefix and the filter of the query.
+
 ## Monitoring
 
 Each instance enables the uWSGI stats server on the `/tmp/uwsgi-stats.sock` unix socket (change it with the
