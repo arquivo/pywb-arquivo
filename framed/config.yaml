@@ -85,6 +85,10 @@ collections:
 
     # This is a collection of variables that the html templates can use.
     metadata:
+      # The webapp (arquivo-webapp-eros) the replay UI is loaded from: its header, menus and
+      # dialogs (frame_insert_mobile.html), and the searches and services they link to.
+      # Its versions list and technical details are fetched from the webapp, so they need
+      # the webapp on the same origin as this pywb, as on arquivo.pt.
       #
       # Example to use the production environment
       #
@@ -102,7 +106,7 @@ collections:
       
       # Example that use production environment for screenshots
       screenshot_endpoint: https://arquivo.pt/screenshot
-    #  build: hash_or_timestamp  # optional configuration to force browsers use the correct version of each js or css file.
+      # Shows "Replay with old browser" (oldweb.today) in the options menu.
       replayWithOldBrowsers: false
       googleTagManagerId: GTM-5SZHXPRP
       googleTagManagerAuth: pgtJh7tfoefN-N0UMQ5kzQ

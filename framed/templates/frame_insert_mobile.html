@@ -1,7 +1,11 @@
-{% set buildUrlSuffix = ( '?build=' + metadata.build ) if metadata.build is defined else '' %}
+{# The framed replay: the archived page in #replay_iframe, with the replay UI of the
+   webapp (arquivo-webapp-eros, docs/replay-ui.md) around it. The UI is loaded from
+   metadata.arquivoweb_app_url; when it can't be loaded, the plain header below stays. #}
+{% set webapp_url = metadata.arquivoweb_app_url if metadata.arquivoweb_app_url is defined else '' %}
 <!DOCTYPE html>
 <html>
 <head>
+  <meta charset="utf-8">
   <meta property="og:image" content="{{ host_prefix }}/img/logoFace.png">
   <meta property="og:image:alt" content="Arquivo.pt">
   <meta property="og:image:type" content="image/png" />
@@ -9,189 +13,98 @@
   <meta property="og:image:height" content="512" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="{{ wb_prefix }}{{ wb_url.timestamp }}/{{ url }}">
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#033f72">
+  <title>Arquivo.pt</title>
+  <link rel="icon" href="{{ static_prefix }}/img/Favicon.ico">
+
   <script>
     wbinfo = {}
     wbinfo.prefix = {{ wb_prefix | tojson }};
     wbinfo.capture_url = {{ url | tojson }};
     wbinfo.timestamp = {{ wb_url.timestamp | tojson }};
-    ts = {{ wb_url.timestamp | tojson }}; //TODO:: maybe in the future remove this variable and use only the above
     wbinfo.is_frame = true;
     wbinfo.frame_mod = {{ options.frame_mod | tojson }};
     wbinfo.replay_mod = {{ options.replay_mod | tojson }};
-  </script>  
-<style>
-html, body
-{
-  height: 100%;
-  margin: 0px;
-  padding: 0px;
-  border: 0px;
-  overflow: hidden;
-}
-</style>
-<!-- starts Google Tag Manager -->
-{% set gtmEnvParams = ('&gtm_auth=' + metadata.googleTagManagerAuth + '&gtm_preview=' + metadata.googleTagManagerPreview + '&gtm_cookies_win=x') if (metadata.googleTagManagerAuth is defined and metadata.googleTagManagerPreview is defined) else '' %}
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl+'{{ gtmEnvParams | safe }}';f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','{{ metadata.googleTagManagerId }}');</script>
-<!-- ends Google Tag Manager -->
-<meta name="viewport" content="initial-scale=1,minimum-scale=0.1, maximum-scale=10">
-<meta name="theme-color" content="#033f72">
-<!-- Windows Phone -->
-<meta name="msapplication-navbutton-color" content="#033f72">
-<!-- iOS Safari -->
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="{{ static_prefix }}/@ionic/core/dist/ionic.js"></script>
+  </script>
 
-<link rel='stylesheet' href='{{ static_prefix }}/css/default_banner.css'/>
-<link rel="stylesheet" href="{{ static_prefix }}/css/myStyle.css"/>
-<link rel="stylesheet" href="{{ static_prefix }}/css/font-awesome.min.css">
-<link rel="stylesheet" href="{{ static_prefix }}/css/bootstrap.min.css">
+  <!-- starts Google Tag Manager -->
+  {% set gtmEnvParams = ('&gtm_auth=' + metadata.googleTagManagerAuth + '&gtm_preview=' + metadata.googleTagManagerPreview + '&gtm_cookies_win=x') if (metadata.googleTagManagerAuth is defined and metadata.googleTagManagerPreview is defined) else '' %}
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl+'{{ gtmEnvParams | safe }}';f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','{{ metadata.googleTagManagerId }}');</script>
+  <!-- ends Google Tag Manager -->
 
-<link rel="stylesheet" href="{{ static_prefix }}/css/replayLeftNav.css">
+  <!-- The replay UI, from the webapp -->
+  <link rel="stylesheet" href="{{ webapp_url }}/vendor/fonts/roboto/400.css">
+  <link rel="stylesheet" href="{{ webapp_url }}/vendor/fonts/roboto/500.css">
+  <link rel="stylesheet" href="{{ webapp_url }}/replay-ui/replay-ui.css">
+  <script src="{{ webapp_url }}/replay-ui/replay-ui.js"></script>
 
-<link rel="stylesheet" href="{{ static_prefix }}/css/ionicons.css">
+  <!-- The plain header, shown when the replay UI can't be loaded -->
+  <style>
+    html, body { height: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; }
+    html:not(.aru) body { display: flex; flex-direction: column; }
+    html:not(.aru) #replay_iframe { flex: 1; width: 100%; border: 0; }
+    .replay-fallback { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 12px; background: #033f72; color: #fff; font: 14px sans-serif; }
+    .replay-fallback a { color: #fff; }
+  </style>
 
-<!-- Google fonts -->
-<link href="https://fonts.googleapis.com/css?family=Roboto&amp;display&equals;swap" rel="stylesheet" />
-
-<script src="{{ static_prefix }}/js/jquery-latest.min.js"></script>
-<script src="{{ static_prefix }}/js/bootstrap.min.js"></script>
-<!-- Slider -->
-<link rel="stylesheet" href="{{ static_prefix }}/css/swiper.min.css">
-<link rel="stylesheet" href="{{ static_prefix }}/css/swipeCustom.css{{ buildUrlSuffix }}">
-<!-- End Slider Right -->
-<script src="{{ static_prefix }}/js/uglipop.min.js"></script>
-<!-- simple plugin modals confirmation popups -->
-<script src="{{ static_prefix }}/js/js.cookie.js"></script>
-<!-- Plugin for cookie to choose language-->
-<link rel="icon" href="{{ static_prefix }}/img/Favicon.ico">
-<!-- Arquivo.pt specific functions and js code, such as loading constants, cookies -->
-<script src="{{ static_prefix }}/js/arquivo.js{{ buildUrlSuffix }}"></script>
-<script src="{{ static_prefix }}/js/replayLeftNav.js{{ buildUrlSuffix }}"></script>
-<script type="text/javascript">
-  ARQUIVO.init("{{ host_prefix }}", "{{ static_prefix }}", "{{ metadata.screenshot_endpoint }}", "{{ metadata.patching }}", "{{ buildUrlSuffix }}", "{{ metadata.replayWithOldBrowsers }}", "{{ metadata.arquivoweb_app_url if metadata.arquivoweb_app_url is defined else '' }}");
-</script>
-
-<title>Arquivo.pt</title>
-
-<script src="{{ static_prefix }}/wb_frame.js"></script>
-
-<script>
-var cframe = new ContentFrame({"url": wbinfo.capture_url + window.location.hash,
-                               "prefix": {{ wb_prefix | tojson }},
-                               "request_ts": {{ wb_url.timestamp | tojson }},
-                               "iframe": "#replay_iframe"});
-ARQUIVO.updateInfo(wbinfo.capture_url, {{ wb_url.timestamp | tojson }});
-</script>
+  <script src="{{ static_prefix }}/wb_frame.js"></script>
+  <script>
+    var cframe = new ContentFrame({"url": wbinfo.capture_url + window.location.hash,
+                                   "prefix": {{ wb_prefix | tojson }},
+                                   "request_ts": {{ wb_url.timestamp | tojson }},
+                                   "iframe": "#replay_iframe"});
+  </script>
 </head>
 
-<body style="margin: 0px; padding: 0px;">
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ metadata.googleTagManagerId }}{{ gtmEnvParams }}"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ metadata.googleTagManagerId }}{{ gtmEnvParams }}"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
-
-<!-- Overwriting pywb set_state function in order to properly update our toolbar when iframe changes-->
-  <script> ARQUIVO.beforeIframe(); /*Load Arquivo specific code before iframe*/</script>
-
-  <div id="cookieNotice" class="cookie-notice noprint">
-    <span class="cookie-notice-text" id="cookieNoticeText"></span>
-    <button type="button" id="cookieNoticeClose" class="cookie-notice-close">&times;</button>
+  <div id="replay-ui">
+    <header class="replay-fallback">
+      <a href="{{ webapp_url }}/"><img src="{{ webapp_url }}/img/arquivo-logo-white.svg" alt="Arquivo.pt" width="150"></a>
+      <span>{{ url }}</span>
+      <span>{{ wb_url.timestamp[6:8] }}/{{ wb_url.timestamp[4:6] }}/{{ wb_url.timestamp[0:4] }} {{ wb_url.timestamp[8:10] }}h{{ wb_url.timestamp[10:12] }}</span>
+    </header>
   </div>
 
-  <div id="wb_iframe_div">
-    <iframe name="replay_iframe" id="replay_iframe" src="{{ wb_prefix + embed_url }}" seamless="seamless" frameborder="0" scrolling="yes" class="wb_iframe noprint" target="_parent" >
-    </iframe>
+  <iframe name="replay_iframe" id="replay_iframe" title="{{ url }}" src="{{ wb_prefix + embed_url }}" class="wb_iframe" frameborder="0" scrolling="yes"></iframe>
 
-  </div>
-
-  <!-- url search -->
+  {# Right after the iframe, so that init listens before the replayed page posts its first message. #}
   <script>
-    // add event listener thar receive messages from url search iframe.
-    if (window.addEventListener) {
-      window.addEventListener("message", onMessage, false);        
-    } else if (window.attachEvent) {
-      window.attachEvent("onmessage", onMessage, false);
-    }
-    // generic function that receive multiple messages from url search iframe and calls different king on functions.
-    function onMessage(event) {
-      const linkToOwnArchiveRegex = /^(https?:\/\/)?[^\/]*arquivo\.pt\/wayback/;
-      
-      // Check sender origin to be trusted
-      if (!event.isTrusted) return;
-      var data = event.data;
-
-      if (typeof data.wb_type !== 'undefined') {
-        if (data.wb_type == "load" || data.wb_type == "replace-url" || data.wb_type == "unload") {
-          if(linkToOwnArchiveRegex.test(data.url)){ // Prevent replay-ception (replay within a replay), in that case force redirection 
-            window.location.href = data.url; 
-          }
-          ARQUIVO.updateInfo(data.url, data.ts);
-        }
-      } else {
-        if (data.func == 'urlSearchClickOnVersion') {
-          ARQUIVO.urlSearchClickOnVersion(data.message);
-        }
-      }
+    if (window.ArquivoReplayUI) {
+      ArquivoReplayUI.init({
+        container: '#replay-ui',
+        iframe: '#replay_iframe',
+        url: wbinfo.capture_url,
+        timestamp: wbinfo.timestamp,
+        webappUrl: {{ webapp_url | tojson }} || undefined,
+        waybackPrefix: wbinfo.prefix,
+        screenshotUrl: {{ metadata.screenshot_endpoint | tojson }}{% if metadata.replayWithOldBrowsers in [true, 'true'] %},
+        oldBrowserUrl: 'https://oldweb.today/?browser=ff10'{% endif %}
+      });
     }
 
-    
-      // adding an 'unload' event message to be able to quickly react to changes in context.
-      // The 'unload' event message follows wb messages format.
-      const iframe = document.getElementById('replay_iframe');
-      function unloadHandler(e) {
-        // Timeout needed because the URL changes immediately after
-        // the `unload` event is dispatched.
-        setTimeout(function () {
-          let splitUrl = iframe.contentWindow.location.href.split('mp_/');
-          if (splitUrl.length < 2) {
-            return;
-          }
-          let message = {
-            url: splitUrl.filter((x, i) => { return i > 0 }).join('mp_/'),
-            ts: splitUrl[0].split('/').pop(),
-            wb_type: 'unload'
-          };
-          window.postMessage(message);
-        }, 0);
-      };
-      function attachUnload() {
-        // Remove the unloadHandler in case it was already attached.
-        // Otherwise, the change will be dispatched twice.
-        iframe.contentWindow.removeEventListener("unload", unloadHandler);
-        iframe.contentWindow.addEventListener("unload", unloadHandler);
-      }
-      iframe.addEventListener("load", attachUnload);
-
+    // A replayed page that links to a page replayed by Arquivo.pt opens that replay
+    // instead of a replay within the replay.
+    (function () {
+      var ownReplay = /^(https?:\/\/)?[^\/]*arquivo\.pt\/wayback\//;
+      var iframe = document.getElementById('replay_iframe');
+      window.addEventListener('message', function (event) {
+        var data = event.data;
+        if (event.source !== iframe.contentWindow || event.origin !== window.location.origin || !data || typeof data !== 'object') return;
+        if ((data.wb_type === 'load' || data.wb_type === 'replace-url') && typeof data.url === 'string' && ownReplay.test(data.url)) {
+          window.location.href = data.url;
+        }
+      });
+    })();
   </script>
-  <div class="url-search-iframe-container">
-    <a id="tableVersionsSideLink" class="tableVersionsSideLink" href="#"><span id="tableVersionsText" class="tableVersionsText"></span></a>
-    <script type="text/javascript">$('#tableVersionsText').html(Content.table);</script>
-
-    <div id="replay-left-nav"></div>
-    <!-- onload="ARQUIVO.resizeIframe(this)" -->
-    <!-- <iframe
-      name="url_search_iframe" 
-      id="url_search_iframe"
-      allowFullScreen="true"
-      src="{{ metadata.arquivoweb_app_url if metadata.arquivoweb_app_url is defined else '' }}/url/search/{{ url }}"></iframe> -->
-  </div>
-  <!-- scripts slider right menu -->
-  <script src="{{ static_prefix }}/js/swiper.min.js"></script>
-  <script>
-    ARQUIVO.afterIframe();
-  </script>
-
-
-  <div id = "loadingAnimation" class="noprint">
-    <h1 class="noprint"><i class="fa fa-circle-o-notch fa-spin noprint" ></i></h1>
-  </div>
-  <div class="maskLoading noprint" style=""></div>
 </body>
 </html>
