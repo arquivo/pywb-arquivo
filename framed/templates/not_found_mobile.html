@@ -88,8 +88,13 @@ $('#otherArchives').on('click', function(e){
     });
     
 });
+/* Fills in the ArchivePageNow form with the page that wasn't found; nothing is archived until the user submits it. */
+function archivePageNowLink(){
+    var notFoundURL = {{ (url or '') | tojson }};
+    return notFoundURL ? Content.archivePageNowURL + '?url=' + encodeURIComponent(notFoundURL) : Content.archivePageNowURL;
+}
 $('#archiveNow').on('click', function(e){
-    window.open(Content.archivePageNowURL);
+    window.open(archivePageNowLink());
 });
 $('#suggestToArquivo').on('click', function(e){
     window.open(Content.suggestURL);
