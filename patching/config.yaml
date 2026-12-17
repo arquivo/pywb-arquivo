@@ -42,5 +42,12 @@ autoindex: 30
 
 debug: True
 
-# Block requests to Arquivo.pt internal infrastructure and private networks
-live_url_filter: pywb_arquivo.live_url_filter:is_url_allowed
+# Block requests to Arquivo.pt and to non public addresses, with pywb's
+# built-in filter, see docs/live_url_filter.md
+live_url_filter:
+  blocked_domains:
+    - arquivo.pt
+  # Arquivo.pt public networks
+  blocked_networks:
+    - 194.210.235.0/26
+    - 2001:690:a00:1039::/64
