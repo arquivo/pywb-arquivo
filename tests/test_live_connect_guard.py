@@ -129,30 +129,29 @@ def run_python(code, **env):
 CHECK_INSTALLED = '''
 from pywb_arquivo import live_url_filter
 from pywb.warcserver.http import DefaultAdapters, PywbHttpAdapter
+# pywb's live adapter has its own guarded pools, a no-op without its built-in filter
 for adapter in (DefaultAdapters.live_adapter, DefaultAdapters.remote_adapter, PywbHttpAdapter()):
-    print(adapter.poolmanager.pool_classes_by_scheme['http'].__name__)
-    print(adapter.poolmanager.pool_classes_by_scheme['https'].__name__)
+    for scheme in ('http', 'https'):
+        print(adapter.poolmanager.pool_classes_by_scheme[scheme].__module__ == 'pywb_arquivo.live_connect_guard')
 print(getattr(PywbHttpAdapter.init_poolmanager, 'live_connect_guard', False))
 '''
 
 
 @pytest.mark.parametrize('value', ['false', 'False', '0', 'no', 'off'])
 def test_disabled_by_env(value):
-    assert run_python(CHECK_INSTALLED, PYWB_LIVE_CONNECT_GUARD=value) == \
-        ['HTTPConnectionPool', 'HTTPSConnectionPool'] * 3 + ['False']
+    assert run_python(CHECK_INSTALLED, PYWB_LIVE_CONNECT_GUARD=value) == ['False'] * 7
 
 
 @pytest.mark.parametrize('value', [None, 'true', ''])
 def test_enabled_by_default(value):
     env = {} if value is None else {'PYWB_LIVE_CONNECT_GUARD': value}
-    assert run_python(CHECK_INSTALLED, **env) == \
-        ['GuardedHTTPConnectionPool', 'GuardedHTTPSConnectionPool'] * 3 + ['True']
+    assert run_python(CHECK_INSTALLED, **env) == ['True'] * 7
 
 
 def test_not_installed_without_live_url_filter():
     # framed, unframed and check don't configure the filter
     code = CHECK_INSTALLED.replace('from pywb_arquivo import live_url_filter', 'import pywb_arquivo')
-    assert run_python(code) == ['HTTPConnectionPool', 'HTTPSConnectionPool'] * 3 + ['False']
+    assert run_python(code) == ['False'] * 7
 
 
 # DNS rebinding

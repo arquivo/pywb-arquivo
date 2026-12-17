@@ -206,14 +206,15 @@ wheels = [
 
 [[package]]
 name = "fakeredis"
-version = "0.16.0"
+version = "2.41.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "redis" },
+    { name = "sortedcontainers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bd/9f/ad782b49ccbd788510961b7e64c8d825376ddfdd2251b2f20393d7c0f8c6/fakeredis-0.16.0.tar.gz", hash = "sha256:ba8a820203ba5a7a7ef62e3619318d513b87f60328c5583634df398ae4b7af00", size = 56714, upload-time = "2018-11-28T08:33:06.858Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/8e/74/1d78df11d3c168a7fe4e11315e77b762c1f89b8ddeaeb0f0486c55fd64cd/fakeredis-2.41.0.tar.gz", hash = "sha256:a10d97197e6c6e9e98affc10abba9fb0efa9bc5671bbc425dca7f47063c2c577", size = 351444, upload-time = "2026-11-23T14:47:49.136Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/87/e7/c98a93305ddf13cfec664f6a209989438e7f4b21b0eef3bca4adb1e71023/fakeredis-0.16.0-py2.py3-none-any.whl", hash = "sha256:0b03dfdced20169f945bde3cfd505ad5f7b8cf18ad0a124548563cbc587878da", size = 28700, upload-time = "2018-11-28T08:33:04.479Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/47/1a20be7813c4f079b478d9d2c54fcfc4178062a3acd028dd289cdced3904/fakeredis-2.41.0-py3-none-any.whl", hash = "sha256:9a2bb58889e8bf646b991324ac4d226a3ae74a3bdde7b6e533c7072c853f236e", size = 211330, upload-time = "2026-11-23T14:47:47.667Z" },
 ]
 
 [[package]]
@@ -480,7 +481,7 @@ wheels = [
 
 [[package]]
 name = "pywb"
-version = "2.11.1"
+version = "2.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "brotlicffi" },
@@ -505,9 +506,9 @@ dependencies = [
     { name = "werkzeug" },
     { name = "wsgiprox" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2f/06/3e4121042ba218bb0c275a54dda9ff42e79217bab36da095d75164f629ab/pywb-2.11.1.tar.gz", hash = "sha256:b614c4bb7aeee01dd3cec2c41e37e795b9d4e8c585f71f14107dcbf1cd8cc8c9", size = 2544019, upload-time = "2026-11-14T02:24:48.546Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ef/e9/f62d26938d142bc758533e4ba8f6f2ec53e18e539b52c4c07be8fb479c0a/pywb-2.12.0.tar.gz", hash = "sha256:7914eb775141af4eb2f7352d5c0797e48ef21cde305b5b837521c801c1974925", size = 2578639, upload-time = "2026-12-17T06:49:05.348Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a2/e3/2694afde9d7754f8b16bb7785744e1889e1821a0e9a0c9763a22dd99ab00/pywb-2.11.1-py2.py3-none-any.whl", hash = "sha256:db6847674bdc8d0a4b3a5efebb8ab4a6eaa989ecf33ccd4d7b6aad3d779f8515", size = 2356063, upload-time = "2026-11-14T02:24:46.934Z" },
+    { url = "https://files.pythonhosted.org/packages/06/3e/00a90540c182e4fae21d9e86ddd4f1c3ee008b0fc46ea5d49c70e20ff3a4/pywb-2.12.0-py2.py3-none-any.whl", hash = "sha256:6f1e33794bc09a4177046b61956d7e0f0f768ee9522a33562c6cd30d76bc5f0f", size = 2378245, upload-time = "2026-12-17T06:49:03.969Z" },
 ]
 
 [[package]]
@@ -531,7 +532,7 @@ dev = [
 requires-dist = [
     { name = "isal" },
     { name = "lmdb", specifier = ">=3.0.0" },
-    { name = "pywb", specifier = ">=2.11.1" },
+    { name = "pywb", specifier = ">=2.12.0" },
     { name = "uwsgi", specifier = ">=2.0.31" },
     { name = "uwsgitop", specifier = ">=0.12" },
 ]
@@ -567,11 +568,11 @@ wheels = [
 
 [[package]]
 name = "redis"
-version = "2.10.6"
+version = "8.2.1"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/09/8d/6d34b75326bf96d4139a2ddd8e74b80840f800a0a79f9294399e212cb9a7/redis-2.10.6.tar.gz", hash = "sha256:a22ca993cea2962dbb588f9f30d0015ac4afcc45bee27d3978c0dbe9e97c6c0f", size = 97299, upload-time = "2017-08-16T23:37:35.011Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/98/b959e0b1c336b3057d1e7b647dc4a11915be1b52314ee00ca85bde731f33/redis-8.2.1.tar.gz", hash = "sha256:5006c60d5f9d2e907cd8e6c6c86353cac4e98373a3325f12bbfca8d160c5f9c7", size = 5927942, upload-time = "2026-12-14T14:36:38.114Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3b/f6/7a76333cf0b9251ecf49efff635015171843d9b977e4ffcf59f9c4428052/redis-2.10.6-py2.py3-none-any.whl", hash = "sha256:8a1900a9f2a0a44ecf6e8b5eb3e967a9909dfed219ad66df094f27f7d6f330fb", size = 64960, upload-time = "2017-08-16T23:37:33.302Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/ac/32e3a507056214c5432fd1912784d1ba69330b0eef434873531c5b467994/redis-8.2.1-py3-none-any.whl", hash = "sha256:950fa56fe0e16d12f82ab793875f7516dcb3d0d42151accbdfed5a8775c971b1", size = 752147, upload-time = "2026-12-14T14:36:36.881Z" },
 ]
 
 [[package]]
@@ -617,6 +618,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz", hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81", size = 34031, upload-time = "2024-12-04T17:35:28.174Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
+]
+
+[[package]]
+name = "sortedcontainers"
+version = "2.4.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e8/c4/ba2f8066cceb6f23394729afe52f3bf7adec04bf9ed2c820b39e19299111/sortedcontainers-2.4.0.tar.gz", hash = "sha256:25caa5a06cc30b6b83d11423433f65d1f9d76c4c6a0c90e3379eaa43b9bfdb88", size = 30594, upload-time = "2021-05-16T22:03:42.897Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl", hash = "sha256:a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0", size = 29575, upload-time = "2021-05-16T22:03:41.177Z" },
 ]
 
 [[package]]
