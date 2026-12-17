@@ -25,10 +25,10 @@ We use different pywb instances for different purposes.
 
 The `save` and `patching` instances fetch urls chosen by their users, from the live web and from other
 web archives. To prevent them from requesting (and recording) Arquivo.pt internal infrastructure, they
-check the url before each request ([`live_url_filter`](pywb_arquivo/live_url_filter.py)) and the address
-when connecting, against DNS rebinding ([`live_connect_guard`](pywb_arquivo/live_connect_guard.py)).
-See [docs/security.md](docs/security.md) for the issue, both fixes and their configuration, and
-[docs/live_url_filter.md](docs/live_url_filter.md) for the details of the url filter.
+use pywb's built-in `live_url_filter`, which blocks the Arquivo.pt domain and only connects to public
+addresses outside the Arquivo.pt networks.
+See [docs/security.md](docs/security.md) for the issue and the fix, and
+[docs/live_url_filter.md](docs/live_url_filter.md) for the details of the filter and its configuration.
 
 Run the tests with:
 
