@@ -1,159 +1,176 @@
+"""The ``live_url_filter`` of the save and patching instances, pywb's built-in
+filter, with the Arquivo.pt blocked domains and networks of their config."""
+import os
 import socket
-
-import pytest
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 
-from pywb_arquivo import live_url_filter
-from pywb_arquivo.live_url_filter import is_url_allowed
+import pytest
+import yaml
 
+from pywb.warcserver.http import BlockedConnectionError, DefaultAdapters
+from pywb.warcserver.liveurlfilter import LiveUrlFilter
+
+
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 REAL_GETADDRINFO = socket.getaddrinfo
 
-FAKE_DNS = {
-    'public.example.com': ['93.184.215.14', '2606:2800:21f:cb07:6820:80da:af6b:8b2c'],
-    'private.example.com': ['10.1.2.3'],
-    'mixed.example.com': ['93.184.215.14', '127.0.0.1'],
-    'web.archive.org': ['207.241.237.3'],
-    'www.notarquivo.pt': ['93.184.215.14'],
-    'arquivo.pt.example.com': ['93.184.215.14'],
-}
+PUBLIC_IP = '93.184.215.14'
 
 
-def fake_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
-    if host in FAKE_DNS and not flags & socket.AI_NUMERICHOST:
-        return [(socket.AF_INET6 if ':' in ip else socket.AF_INET, type, proto, '', (ip, 0))
-                for ip in FAKE_DNS[host]]
-
-    # only allow parsing IP literals, never query the real DNS
-    return REAL_GETADDRINFO(host, port, family, type, proto, flags | socket.AI_NUMERICHOST)
+def load_filter_config(instance):
+    with open(os.path.join(ROOT_DIR, instance, 'config.yaml')) as fh:
+        return yaml.safe_load(fh)['live_url_filter']
 
 
-@pytest.fixture(autouse=True)
-def fake_dns():
-    with patch('socket.getaddrinfo', fake_getaddrinfo):
-        yield
+CONFIG = load_filter_config('save')
 
 
-def live_cdx(url):
-    return {'url': url, 'load_url': url, 'is_live': 'true'}
+@pytest.fixture
+def live_url_filter():
+    LiveUrlFilter.init(CONFIG)
+    yield LiveUrlFilter.func
+    LiveUrlFilter.init(None)
 
 
-@pytest.mark.parametrize('url', [
-    'http://public.example.com/',
-    'https://public.example.com:8443/path?q=1',
-    'http://93.184.215.14/',
-    'http://[2606:2800:21f:cb07:6820:80da:af6b:8b2c]/',
-    'http://www.notarquivo.pt/',
-    'http://arquivo.pt.example.com/',
-    'http://194.210.235.64/',
-    'http://[2001:690:a00:103a::1]/',
+def test_same_config_on_save_and_patching():
+    assert load_filter_config('patching') == CONFIG
+
+
+def test_connection_guard_enabled(live_url_filter):
+    assert DefaultAdapters.live_adapter.guarded
+    assert LiveUrlFilter.func is not None
+
+
+@pytest.mark.parametrize('addr', [
+    PUBLIC_IP,
+    '2606:2800:21f:cb07:6820:80da:af6b:8b2c',
+    # next to the Arquivo.pt networks
+    '194.210.235.64',
+    '2001:690:a00:103a::1',
     # NAT64 of a public address
-    'http://[64:ff9b::5db8:d70e]/',
+    '64:ff9b::5db8:d70e',
 ])
-def test_allowed(url):
-    assert is_url_allowed(url, live_cdx(url)) is True
-    assert is_url_allowed(url) is True
+def test_allowed_address(live_url_filter, addr):
+    assert live_url_filter.is_ip_blocked(addr) is False
 
 
-@pytest.mark.parametrize('url', [
-    # private, loopback, link-local, cgnat, reserved, unspecified, multicast
-    'http://10.0.0.1/',
-    'http://172.16.5.4:8080/',
-    'http://192.168.1.1/',
-    'http://127.0.0.1:6379/',
-    'http://127.1/',
-    'http://localhost/',
-    'http://169.254.169.254/latest/meta-data/',
-    'http://100.64.0.1/',
-    'http://0.0.0.0:8080/',
-    'http://240.0.0.1/',
-    'http://224.0.0.1/',
-    # alternative IPv4 notations
-    'http://2130706433/',
-    'http://0x7f000001/',
-    'http://0x7f.0.0.1/',
-    'http://0177.0.0.1/',
-    # IPv6 and IPv4 embedded in IPv6
-    'http://[::1]/',
-    'http://[::]/',
-    'http://[fe80::1]/',
-    'http://[fc00::1]/',
-    'http://[::ffff:10.0.0.1]/',
-    'http://[::ffff:7f00:1]/',
-    'http://[2002:0a00:0001::1]/',
-    'http://[64:ff9b::a00:1]/',
-    'http://[64:ff9b:1::a00:1]/',
-    'http://[::127.0.0.1]/',
-    'http://[::10.0.0.1]/',
-    'http://[::5db8:d70e]/',
-    'http://[::ffff:0:a00:1]/',
-    'http://[::ffff:0:5db8:d70e]/',
-    'http://[4000::1]/',
-    # host names resolving to private addresses
-    'http://private.example.com/',
-    'http://mixed.example.com/',
-    # arquivo.pt and its subdomains
-    'http://arquivo.pt/',
-    'https://ARQUIVO.PT./',
-    'http://my_backend_server.arquivo.pt:8080/',
-    'http://backend.arquivo.pt/',
+@pytest.mark.parametrize('addr', [
+    # private, loopback, link-local, cgnat, unspecified, reserved, multicast
+    '10.0.0.1',
+    '172.16.5.4',
+    '192.168.1.1',
+    '127.0.0.1',
+    '169.254.169.254',
+    '100.64.0.1',
+    '0.0.0.0',
+    '240.0.0.1',
+    '224.0.0.1',
+    '::1',
+    '::',
+    'fe80::1',
+    'fe80::1%eth0',
+    'fc00::1',
+    'fec0::1',
+    '4000::1',
+    # IPv4 embedded in IPv6
+    '::ffff:10.0.0.1',
+    '2002:a00:1::1',
+    '64:ff9b::a00:1',
+    '64:ff9b:1::a00:1',
+    '::127.0.0.1',
+    '::ffff:0:a00:1',
     # Arquivo.pt public networks
-    'http://194.210.235.1/',
-    'http://194.210.235.63:8080/',
-    'http://[2001:690:a00:1039::1]/',
-    'http://[::ffff:194.210.235.10]/',
-    'http://user:pass@sub.arquivo.pt/',
-    'http://sub.arquivo。pt/',
-    # not resolvable, or no host
-    'http://does-not-exist.invalid/',
-    'http:///path',
-    'file:///etc/passwd',
+    '194.210.235.1',
+    '194.210.235.63',
+    '2001:690:a00:1039::1',
+    '::ffff:194.210.235.10',
 ])
-def test_blocked(url):
-    assert is_url_allowed(url, live_cdx(url)) is False
+def test_blocked_address(live_url_filter, addr):
+    assert live_url_filter.is_ip_blocked(addr) is True
 
 
-def test_remote_archive_load():
-    load_url = 'https://web.archive.org/web/2020id_/'
-
-    for orig_url in ['http://public.example.com/', 'http://does-not-exist.invalid/']:
-        assert is_url_allowed(load_url + orig_url, {'url': orig_url}) is True
-
-    for orig_url in ['http://10.0.0.1/', 'http://0x7f000001/', 'http://www.arquivo.pt/']:
-        assert is_url_allowed(load_url + orig_url, {'url': orig_url}) is False
-
-    # the original host is not resolved, it is not contacted
-    assert is_url_allowed(load_url + 'http://private.example.com/',
-                          {'url': 'http://private.example.com/'}) is True
-
-    # the archive host itself must be public
-    assert is_url_allowed('http://10.0.0.1/web/2020id_/http://public.example.com/',
-                          {'url': 'http://public.example.com/'}) is False
+@pytest.mark.parametrize('url, allowed', [
+    ('http://arquivo.pt/', False),
+    ('https://ARQUIVO.PT./', False),
+    ('http://backend.arquivo.pt:8080/', False),
+    ('http://user:pass@sub.arquivo.pt/', False),
+    ('http://www.notarquivo.pt/', True),
+    ('http://arquivo.pt.example.com/', True),
+])
+def test_blocked_domain(live_url_filter, url, allowed):
+    assert LiveUrlFilter.is_allowed(url, {'url': url, 'load_url': url, 'is_live': '1'}) is allowed
 
 
-def test_blocked_networks_and_domains():
-    with patch.object(live_url_filter, 'BLOCKED_NETWORKS', [live_url_filter.ipaddress.ip_network('93.184.215.0/24')]), \
-         patch.object(live_url_filter, 'BLOCKED_DOMAINS', ['example.com', 'arquivo.pt']):
-        assert is_url_allowed('http://93.184.215.14/') is False
-        assert is_url_allowed('http://public.example.com/') is False
-        assert is_url_allowed('http://arquivo.pt/') is False
-        assert is_url_allowed('http://207.241.237.3/') is True
+class FakeDNS(object):
+    """``socket.getaddrinfo`` replacement, ``hosts`` maps a host name to a list
+    of answers, one per lookup (the last one is repeated), like a DNS
+    rebinding domain with TTL 0. Other hosts use the real resolver."""
+    def __init__(self, hosts):
+        self.hosts = hosts
+        self.lookups = 0
+
+    def __call__(self, host, port, family=0, type=0, proto=0, flags=0):
+        if host not in self.hosts:
+            return REAL_GETADDRINFO(host, port, family, type, proto, flags)
+
+        answers = self.hosts[host]
+        ips = answers[min(self.lookups, len(answers) - 1)]
+        self.lookups += 1
+        return [(socket.AF_INET6 if ':' in ip else socket.AF_INET, socket.SOCK_STREAM, 6, '',
+                 (ip, port or 0, 0, 0) if ':' in ip else (ip, port or 0))
+                for ip in ips]
 
 
-def test_env_config(monkeypatch):
-    import importlib
+@pytest.fixture
+def server():
+    """http server on 127.0.0.1, standing in for an internal service"""
+    requests = []
 
-    monkeypatch.setenv('PYWB_LIVE_BLOCKED_DOMAINS', ' arquivo.pt , .fccn.pt. ')
-    monkeypatch.setenv('PYWB_LIVE_BLOCKED_NETWORKS', '93.184.215.14, 2001:db8::/32')
-    try:
-        importlib.reload(live_url_filter)
-        assert live_url_filter.BLOCKED_DOMAINS == ['arquivo.pt', 'fccn.pt']
-        assert [str(n) for n in live_url_filter.BLOCKED_NETWORKS] == ['93.184.215.14/32', '2001:db8::/32']
-        assert live_url_filter.is_url_allowed('http://93.184.215.14/') is False
-        # the defaults are replaced
-        assert live_url_filter.is_url_allowed('http://194.210.235.1/') is True
-        assert live_url_filter.is_url_allowed('http://www.fccn.pt/') is False
-    finally:
-        monkeypatch.delenv('PYWB_LIVE_BLOCKED_DOMAINS')
-        monkeypatch.delenv('PYWB_LIVE_BLOCKED_NETWORKS')
-        importlib.reload(live_url_filter)
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            requests.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'INTERNAL SECRET')
+
+        def log_message(self, *args):
+            pass
+
+    httpd = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    httpd.requests = requests
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    yield httpd
+    httpd.shutdown()
+    httpd.server_close()
+
+
+def live_get(url):
+    return DefaultAdapters.live_adapter.poolmanager.urlopen('GET', url, retries=False)
+
+
+@pytest.mark.parametrize('answers', [
+    # DNS rebinding: public on the first lookup, loopback when connecting
+    [[PUBLIC_IP], ['127.0.0.1']],
+    # one of the addresses is internal
+    [[PUBLIC_IP, '127.0.0.1']],
+])
+def test_connection_blocked(live_url_filter, server, answers):
+    dns = FakeDNS({'internal.example.com': answers})
+    with patch('socket.getaddrinfo', dns), pytest.raises(BlockedConnectionError):
+        live_get('http://internal.example.com:%d/secret' % server.server_port)
+
+    assert server.requests == []
+
+
+def test_connection_not_blocked_without_filter(server):
+    # checks that the server is reachable, so the test above reproduces the request
+    dns = FakeDNS({'internal.example.com': [['127.0.0.1']]})
+    with patch('socket.getaddrinfo', dns):
+        res = live_get('http://internal.example.com:%d/secret' % server.server_port)
+
+    assert res.data == b'INTERNAL SECRET'
+    assert server.requests == ['/secret']
