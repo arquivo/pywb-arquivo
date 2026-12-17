@@ -11,9 +11,11 @@ collections:
         archive_paths:
           - /app/collections/patching/archive/
         name: patching_resources
-      # pywb only gives a timeout to the requests of an index_group, it ignores
-      # the timeout of a plain `index:`. The timeout is of the connect and of
-      # each read, and a timed out GET is retried up to 3 times.
+      # An index_group sets the timeout of the requests, shorter than pywb's
+      # 30 s default: a plain `index:` ignores `timeout`. The timeout is of the
+      # connect and of each read, and a timed out GET is retried up to 3 times.
+      # The index_group also bounds the whole index lookup, and skips a source
+      # while it has 3 timed out lookups in the last 20 s.
       # The index_group keys are the source names the recorder source_filter matches.
       -
         index_group:
