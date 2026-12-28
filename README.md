@@ -71,6 +71,21 @@ uv sync
 . .venv/bin/activate
 ```
 
+## Flash (Ruffle)
+
+The `framed` instance emulates the Flash Player on the replayed pages with [Ruffle](https://ruffle.rs).
+The [`framed/Dockerfile`](framed/Dockerfile) downloads the pinned Ruffle release and checks its sha256;
+pywb's `inject_scripts` on the [`framed/config.yaml`](framed/config.yaml) adds it to the replayed pages.
+To upgrade, change the version and the sha256 on the Dockerfile.
+
+To run the `framed` instance without docker, download it to `framed/static/js/ruffle/`:
+
+```bash
+RUFFLE_VERSION=$(sed -n 's/^ARG RUFFLE_VERSION=//p' framed/Dockerfile)
+gh release download "v$RUFFLE_VERSION" --repo ruffle-rs/ruffle --pattern '*-web-selfhosted.zip' --output /tmp/ruffle.zip
+python -m zipfile -e /tmp/ruffle.zip framed/static/js/ruffle/
+```
+
 ## Local cdx files
 
 If you prefer to use your local cdx files you need to change the pywb instance `config.yaml` file, for example

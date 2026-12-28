@@ -119,6 +119,11 @@ error_html: error_mobile.html
 not_found_html: not_found_mobile.html
 banner_html: banner_blank.html
 
+# Scripts added to the replayed pages, relative to the static folder.
+# Ruffle emulates the Flash Player; it is downloaded by the Dockerfile.
+inject_scripts:
+  - js/ruffle-config.js
+  - js/ruffle/ruffle.js
 
 framed_replay: true
 redirect_to_exact: true

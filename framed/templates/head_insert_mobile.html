@@ -50,15 +50,13 @@
 </script>
 {% endif %}
 
+{% for script in inject_scripts %}
+<script src='{{ static_prefix }}/{{ script }}'></script>
+{% endfor %}
+
 {% if config.enable_flash_video_rewrite %}
 <script src='{{ static_prefix }}/vidrw.js'> </script>
 {% endif %}
-
-<script src="{{ static_prefix }}/js/ruffle/ruffle.js"></script>
-<script>
-window.RufflePlayer.config.autoplay = "on";
-window.RufflePlayer.config.unmuteOverlay = "hidden";
-</script>
 
 
 {{ banner_html }}

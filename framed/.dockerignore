@@ -1,2 +1,4 @@
 venv/
 .venv/
+# downloaded by the Dockerfile, a local copy must not replace it
+static/js/ruffle/

@@ -7,3 +7,5 @@ patching/collections/patching/indexes/autoindex.cdxj
 redis_data/
 
 *.pyc
+# downloaded by the framed Dockerfile
+framed/static/js/ruffle/
