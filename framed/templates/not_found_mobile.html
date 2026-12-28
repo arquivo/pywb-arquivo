@@ -1,11 +1,6 @@
 {# The Google Tag Manager ID is hardcoded because isn't passing the metadata on render context. #}
 {% set googleTagManagerId = 'GTM-5SZHXPRP' %}
-<script src="{{ static_prefix }}/js/jquery-latest.min.js"></script>
-<script src="{{ static_prefix }}/js/uglipop.min.js"></script>
-<link rel="stylesheet" href="{{ static_prefix }}/css/myStyle.min.css"></script>
-<link rel="stylesheet" href="{{ static_prefix }}/css/404Style.min.css"></script>
-<link rel="stylesheet" href="{{ static_prefix }}/css/bootstrap.min.css">
-<script src="{{ static_prefix }}/resources/js/bootstrap.min.js"></script>
+<link rel="stylesheet" href="{{ static_prefix }}/css/404Style.min.css">
 <meta name="viewport" content="initial-scale=0.99,minimum-scale=0.1, maximum-scale=10">
 <link rel="icon" href="{{ static_prefix }}/img/Favicon.ico">
 <!-- starts Google Tag Manager -->
@@ -55,48 +50,44 @@ document.write('<ul>');
     document.write('<li>'+Content.thirdSuggestion+'</li>');
 document.write('</ul>');
 
-$('#otherArchives').on('click', function(e){
+function trackOtherArchives(category){
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+        "event": 'not_found',
+        "event_category": category,
+        "event_label": 'arquivo.pt/'+tokens[4]+'/'+theURL
+    });
+}
+/* Asks for confirmation before leaving Arquivo.pt to search other web archives. */
+var otherArchivesDialog = document.createElement('dialog');
+otherArchivesDialog.className = 'modalReplay';
+otherArchivesDialog.innerHTML = '<h4 class="modalTitleComplete">'+Content.otherArchives+'</h4><p class="modalparagraph">'+Content.leavingArquivo+'</p>'+
+        '<div class="modalButtons"><button type="button" id="searchOtherArchives" class="modalOptions">OK</button><button type="button" id="cancelPopup" class="modalOptions">'+Content.cancel+'</button></div>';
+document.body.appendChild(otherArchivesDialog);
 
-            /*gtag('event', 'ReplayBarFunctions', { "action": 'Search Other Archives Click', "label": 'http://arquivo.pt/'+_ts+'/'+_url } );*/
-            uglipop({
-              class:'modalReplay noprint', //styling class for Modal
-              source:'html',
-              content:'<h4 class="modalTitleComplete"><i class="fa fa-print" aria-hidden="true"></i> '+Content.otherArchives+'</h4><p class="modalparagraph last">'+Content.leavingArquivo+'</p>'+
-                      '<div class="row"><a id="searchOtherArchives" onclick="window.dataLayer = window.dataLayer || []; window.dataLayer.push({ event: \'not_found\', event_category: \'ReplayBarFunctions\', event_action: \'Search Other Archives Click\', event_label: \'arquivo.pt/'+tokens[4]+'/'+theURL+'\' });" class="col-xs-6 text-center leftAnchor modalOptions">OK</a><a id="cancelPopup" class="col-xs-6 text-center modalOptions">'+Content.cancel+'</a></div>'
-            });
-    /*Closing popup*/            
-    $('#cancelPopup').on('click', function(e){
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-            "event": 'not_found',
-            "event_category": 'Other Archives Cancel',
-            "event_label": 'arquivo.pt/'+tokens[4]+'/'+theURL
-        });
-        $('#uglipop_content_fixed').fadeOut();
-        $('#uglipop_overlay').fadeOut('fast');
-    });
-    /*Confirm searching other archives*/
-    $('#searchOtherArchives').on('click', function(e){
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-            "event": 'not_found',
-            "event_category": 'Other Archives Confirm',
-            "event_label": 'arquivo.pt/'+tokens[4]+'/'+theURL
-        });
-        window.open(Content.otherArchivesURL+'/'+tokens[4]+'/'+theURL);
-        $('#uglipop_overlay').fadeOut('fast');
-    });
-    
+document.getElementById('otherArchives').addEventListener('click', function(e){
+    otherArchivesDialog.showModal();
+});
+document.getElementById('cancelPopup').addEventListener('click', function(e){
+    trackOtherArchives('Other Archives Cancel');
+    otherArchivesDialog.close();
+});
+document.getElementById('searchOtherArchives').addEventListener('click', function(e){
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'not_found', event_category: 'ReplayBarFunctions', event_action: 'Search Other Archives Click', event_label: 'arquivo.pt/'+tokens[4]+'/'+theURL });
+    trackOtherArchives('Other Archives Confirm');
+    window.open(Content.otherArchivesURL+'/'+tokens[4]+'/'+theURL);
+    otherArchivesDialog.close();
 });
 /* Fills in the ArchivePageNow form with the page that wasn't found; nothing is archived until the user submits it. */
 function archivePageNowLink(){
     var notFoundURL = {{ (url or '') | tojson }};
     return notFoundURL ? Content.archivePageNowURL + '?url=' + encodeURIComponent(notFoundURL) : Content.archivePageNowURL;
 }
-$('#archiveNow').on('click', function(e){
+document.getElementById('archiveNow').addEventListener('click', function(e){
     window.open(archivePageNowLink());
 });
-$('#suggestToArquivo').on('click', function(e){
+document.getElementById('suggestToArquivo').addEventListener('click', function(e){
     window.open(Content.suggestURL);
 });
 

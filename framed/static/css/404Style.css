@@ -10,6 +10,10 @@
     font-family: "Arial", sans-serif;
 }
 
+body {
+    line-height: 1.42857143;
+}
+
 #pageIsNotArchived {
     margin: 9% !important;
     text-align: center;
@@ -20,10 +24,12 @@
 
 #pageIsNotArchived img {
     width: 75% !important;
-    margin: 0 auto !important
+    margin: 0 auto !important;
+    vertical-align: middle
 }
 
 #pageIsNotArchived h3 {
+    margin: 20px 0 10px 0;
     font-size: 19.2px;
     line-height: 19.2px
 }
@@ -91,6 +97,69 @@
 .greyFont {
     font-size: 10px;
     color: #555;
+}
+
+/* Confirmation dialog shown before searching other web archives */
+.modalReplay {
+    min-width: 300px;
+    margin: auto;
+    padding: 2px 0 8px 0;
+    border: 1px solid #1c75c0;
+    border-radius: 5px;
+    background-color: #fff;
+    color: #000;
+    font-size: 13px;
+    text-align: center;
+    box-shadow: 0 17px 15px -6px rgba(0, 0, 0, .45);
+}
+
+.modalReplay::backdrop {
+    background: transparent;
+}
+
+.modalReplay .modalTitleComplete {
+    margin: 10px 0;
+    padding: 5px 20px;
+    font-size: 17px;
+    line-height: 1.1;
+}
+
+.modalReplay .modalparagraph {
+    margin: -5px 20px 15px 20px;
+    word-wrap: break-word;
+}
+
+.modalReplay .modalButtons {
+    display: flex;
+    margin: 0 6px;
+}
+
+.modalReplay .modalOptions {
+    flex: 1;
+    margin: 0 10px 11px 10px;
+    padding: 7px 0;
+    border: 1px solid #1c75c0;
+    border-radius: 5px;
+    background-color: #1c75c0;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.modalReplay .modalOptions:hover {
+    background-color: #fff;
+    color: #1c75c0;
+}
+
+.modalReplay .modalOptions:focus-visible {
+    outline: 2px solid #033f72;
+    outline-offset: 2px;
+}
+
+.modalReplay .modalOptions:active {
+    border-color: #033f72;
+    background-color: #033f72;
+    color: #fff;
 }
 
 /*  queries for*/
