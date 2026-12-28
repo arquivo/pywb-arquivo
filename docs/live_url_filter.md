@@ -93,9 +93,12 @@ the save and patching servers:
 
 ## Tests
 
-[`tests/test_live_url_filter.py`](../tests/test_live_url_filter.py) checks the `save` and `patching`
-config with pywb's filter: the blocked domains and addresses, and that a rebinding domain doesn't
-reach a local server. Run them with:
+[`tests/test_live_url_filter.py`](../tests/test_live_url_filter.py),
+[`tests/test_live_connect_guard.py`](../tests/test_live_connect_guard.py) and
+[`tests/test_live_connect_guard_record.py`](../tests/test_live_connect_guard_record.py) check the
+`save` and `patching` config with pywb's filter: the blocked urls, domains and addresses, that a
+rebinding domain or a host with an internal address doesn't reach a local server, and that
+recording on `save` still works. Run them with:
 
 ```bash
 uv run pytest

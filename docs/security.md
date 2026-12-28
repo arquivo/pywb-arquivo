@@ -64,10 +64,19 @@ outside this repository.
 
 ## Tests
 
-[`tests/test_live_url_filter.py`](../tests/test_live_url_filter.py) checks the
-`save` and `patching` config with pywb's filter: the blocked domains and
-addresses, and that a rebinding domain, or a domain with an internal address,
-doesn't reach a local server, which it reaches without the filter.
+The tests load the `live_url_filter` of the `save` and `patching` config and
+check it with pywb's filter, each blocked request also made without the filter
+to show that it reaches a local server:
+
+- [`tests/test_live_url_filter.py`](../tests/test_live_url_filter.py): the
+  allowed and blocked urls, loaded as live web urls, and addresses;
+- [`tests/test_live_connect_guard.py`](../tests/test_live_connect_guard.py): the
+  connection guard, DNS rebinding and hosts with an internal address, and the
+  requests it must not affect (the recorder calls to the warcserver, WARC
+  records loaded over http);
+- [`tests/test_live_connect_guard_record.py`](../tests/test_live_connect_guard_record.py):
+  recording with the `save` config, run by
+  [`tests/record_app.py`](../tests/record_app.py).
 
 ```bash
 uv run pytest
