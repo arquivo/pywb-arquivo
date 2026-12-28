@@ -4,9 +4,7 @@
 <head>
     <title>Página não encontrada (404) - Arquivo.pt</title>
     <link rel="icon" href="{{ static_prefix }}/img/Favicon.ico">
-    <link rel="stylesheet" href="{{ static_prefix }}/css/404Style.min.css"></script>
-    <link rel="stylesheet" href="{{ static_prefix }}/css/myStyle.min.css"></script>
-    <link rel="stylesheet" href="{{ static_prefix }}/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ static_prefix }}/css/404Style.min.css">
     <meta charset="utf-8" />
     <meta name="Keywords" content="Web, archive, search, portuguese, Portugal, homepage" />
     <meta name="Description" content="A página procurada não foi encontrada no Arquivo.pt" />
@@ -21,8 +19,6 @@
     <meta property="og:type" content="website" />
     <!-- ends social media meta data -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="{{ static_prefix }}/js/jquery-latest.min.js"></script>
-    <script src="{{ static_prefix }}/js/uglipop.min.js"></script>
     <!-- starts javascript files, Google Font and CSS links -->
     <!-- starts css styles links -->
     <script>
@@ -65,36 +61,32 @@
         document.write('<li>' + Content.thirdSuggestion + '</li>');
         document.write('</ul>');
 
-        $('#otherArchives').on('click', function (e) {
+        /* Asks for confirmation before leaving Arquivo.pt to search other web archives. */
+        var otherArchivesDialog = document.createElement('dialog');
+        otherArchivesDialog.className = 'modalReplay';
+        otherArchivesDialog.innerHTML = '<h4 class="modalTitleComplete">' + Content.otherArchives + '</h4><p class="modalparagraph">' + Content.leavingArquivo + '</p>' +
+            '<div class="modalButtons"><button type="button" id="searchOtherArchives" class="modalOptions">OK</button><button type="button" id="cancelPopup" class="modalOptions">' + Content.cancel + '</button></div>';
+        document.body.appendChild(otherArchivesDialog);
 
-            /*gtag('event', 'ReplayBarFunctions', { "action": 'Search Other Archives Click', "label": 'http://arquivo.pt/'+_ts+'/'+_url } );*/
-            uglipop({
-                class: 'modalReplay noprint', //styling class for Modal
-                source: 'html',
-                content: '<h4 class="modalTitleComplete"><i class="fa fa-print" aria-hidden="true"></i> ' + Content.otherArchives + '</h4><p class="modalparagraph last">' + Content.leavingArquivo + '</p>' +
-                    '<div class="row"><a id="searchOtherArchives" onclick="gtag(\'event\', \'ReplayBarFunctions\', { "action":\'Search Other Archives Click\', "label": \'arquivo.pt/' + tokens[4] + '/' + theURL + '\' } );" class="col-xs-6 text-center leftAnchor modalOptions">OK</a><a id="cancelPopup" class="col-xs-6 text-center modalOptions">' + Content.cancel + '</a></div>'
-            });
-            /*Closing popup*/
-            $('#cancelPopup').on('click', function (e) {
-                $('#uglipop_content_fixed').fadeOut();
-                $('#uglipop_overlay').fadeOut('fast');
-            });
-            /*Confirm searching other archives*/
-            $('#searchOtherArchives').on('click', function (e) {
-                window.open(Content.otherArchivesURL + '/' + tokens[4] + '/' + theURL);
-                $('#uglipop_overlay').fadeOut('fast');
-            });
-
+        document.getElementById('otherArchives').addEventListener('click', function (e) {
+            otherArchivesDialog.showModal();
+        });
+        document.getElementById('cancelPopup').addEventListener('click', function (e) {
+            otherArchivesDialog.close();
+        });
+        document.getElementById('searchOtherArchives').addEventListener('click', function (e) {
+            window.open(Content.otherArchivesURL + '/' + tokens[4] + '/' + theURL);
+            otherArchivesDialog.close();
         });
         /* Fills in the ArchivePageNow form with the page that wasn't found; nothing is archived until the user submits it. */
         function archivePageNowLink() {
             var notFoundURL = {{ (url or '') | tojson }};
             return notFoundURL ? Content.archivePageNowURL + '?url=' + encodeURIComponent(notFoundURL) : Content.archivePageNowURL;
         }
-        $('#archiveNow').on('click', function (e) {
+        document.getElementById('archiveNow').addEventListener('click', function (e) {
             window.open(archivePageNowLink());
         });
-        $('#suggestToArquivo').on('click', function (e) {
+        document.getElementById('suggestToArquivo').addEventListener('click', function (e) {
             window.open(Content.suggestURL);
         });
 
