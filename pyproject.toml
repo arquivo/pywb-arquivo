@@ -20,6 +20,11 @@ dev = [
 [tool.uv]
 # not a python package, only the dependencies of the pywb instances
 package = false
+# pywb caps pyOpenSSL below 26.2, which holds cryptography below 48 and its
+# security fixes. The cap only protects certauth, which generates the CA of
+# pywb's HTTPS proxy mode; none of the instances enable proxy mode.
+# https://github.com/webrecorder/pywb/issues/1000
+override-dependencies = ["pyopenssl>=26.2"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
